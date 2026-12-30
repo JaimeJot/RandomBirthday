@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rasca tu cumple 2027</title>
+<meta name="claude:search" content="Página de cumpleaños con seis rasca y gana. Cada tarjeta lleva un nombre y esconde una fecha que se descubre rascando con el dedo o el ratón.">
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#fff0f6;--tinta:#3b1452;--tarjeta:#fff;--rosa:#ff3d8a;--amarillo:#ffc93c;--turquesa:#14c4c4;--morado:#8b46e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fondo:#22102f;--tinta:#ffeaf5;--tarjeta:#361b49;color-scheme:dark}}
+:root[data-theme="dark"]{--fondo:#22102f;--tinta:#ffeaf5;--tarjeta:#361b49;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--fondo) radial-gradient(var(--amarillo) 3px,transparent 4px) 0 0/70px 70px;color:var(--tinta);font-family:Nunito,system-ui,sans-serif;font-weight:600;padding:0 16px 40px;text-align:center}
+.banderines{display:flex;justify-content:center;overflow:hidden;margin:0 -16px}
+.banderines i{flex:0 0 34px;height:42px;background:var(--rosa);clip-path:polygon(0 0,100% 0,50% 100%)}
+.banderines i:nth-child(4n+2){background:var(--amarillo)}
+.banderines i:nth-child(4n+3){background:var(--turquesa)}
+.banderines i:nth-child(4n){background:var(--morado)}
+h1{font:400 clamp(2.4rem,9vw,4rem)/1.1 Chewy,cursive;margin:24px 0 8px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;max-width:900px;margin:28px auto 0}
+article{background:var(--tarjeta);border:4px solid var(--c);border-radius:22px;padding:14px}
+h2{font:400 2rem Chewy,cursive;margin-bottom:10px}
+.rasca{position:relative;height:120px;border-radius:14px;overflow:hidden;border:3px dashed var(--c)}
+.fecha{height:100%;display:flex;align-items:center;justify-content:center;font:400 1.7rem Chewy,cursive;user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .5s}
+button{font:800 .9rem Nunito,sans-serif;margin-top:10px;background:none;border:0;color:var(--tinta);text-decoration:underline;cursor:pointer}
+.confeti{position:fixed;top:0;width:9px;height:14px;pointer-events:none;animation:caer 1.8s ease-in forwards}
+@keyframes caer{to{transform:translateY(105vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.confeti{display:none}}
+</style>
+</head>
+<body>
+<div class="banderines" aria-hidden="true"></div>
+<h1>🎂 Rasca tu cumple 2027 🎉</h1>
+<p>La ruleta ya ha hablado. Rasca con el dedo o el ratón.</p>
+<main></main>
+<script>
+const amigos=[["Jaime","3 de marzo"],["Álvaro","8 de septiembre"],["Carlos","9 de marzo"],["Fernando","18 de junio"],["Javier","4 de julio"],["Juankar","7 de septiembre"]];
+const colores=["#ff3d8a","#14c4c4","#8b46e8","#f0a500"];
+document.querySelector(".banderines").innerHTML="<i></i>".repeat(60);
+
+function confeti(){
+  for(let i=0;i<60;i++){
+    const c=document.createElement("span");
+    c.className="confeti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=colores[i%4];
+    c.style.animationDelay=Math.random()*.4+"s";
+    c.style.marginTop="-20px";
+    document.body.append(c);
+    setTimeout(()=>c.remove(),2400);
+  }
+}
+
+amigos.forEach(([nombre,fecha],n)=>{
+  const card=document.createElement("article");
+  card.style.setProperty("--c",colores[n%4]);
+  card.innerHTML=`<h2>${nombre}</h2><div class="rasca"><div class="fecha">🎈 ${fecha}</div><canvas width="300" height="120" aria-label="Rasca y gana de ${nombre}"></canvas></div><button type="button">Destapar sin rascar</button>`;
+  document.querySelector("main").append(card);
+
+  const canvas=card.querySelector("canvas"),boton=card.querySelector("button");
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});
+  const g=ctx.createLinearGradient(0,0,300,120);
+  g.addColorStop(0,"#b9b9c6");g.addColorStop(.5,"#ececf4");g.addColorStop(1,"#a5a5b5");
+  ctx.fillStyle=g;ctx.fillRect(0,0,300,120);
+  ctx.fillStyle="#3b1452";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.font="bold 22px system-ui";ctx.fillText("🎁 Rasca aquí 🎁",150,60);
+  ctx.globalCompositeOperation="destination-out";
+  ctx.lineWidth=34;ctx.lineCap="round";
+
+  let previo=null,hecho=false;
+  function destapar(){
+    if(hecho)return;
+    hecho=true;
+    canvas.style.opacity=0;canvas.style.pointerEvents="none";
+    boton.style.visibility="hidden";
+    confeti();
+  }
+  function punto(e){
+    const r=canvas.getBoundingClientRect();
+    return [(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*120/r.height];
+  }
+  function rascar(e){
+    const p=punto(e);
+    ctx.beginPath();ctx.moveTo(...(previo||p));ctx.lineTo(p[0]+.1,p[1]);ctx.stroke();
+    previo=p;
+  }
+  canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);previo=null;rascar(e)});
+  canvas.addEventListener("pointermove",e=>{if(canvas.hasPointerCapture(e.pointerId))rascar(e)});
+  canvas.addEventListener("pointerup",()=>{
+    const d=ctx.getImageData(0,0,300,120).data;
+    let limpios=0;
+    for(let i=3;i<d.length;i+=16)if(d[i]<40)limpios++;
+    if(limpios/(d.length/16)>.5)destapar();
+  });
+  boton.addEventListener("click",destapar);
+});
+</script>
+</body>
+</html>
