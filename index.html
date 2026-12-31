@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rasca tu cumple 2027 </title>
+<title>Rasca tu cumple 2027</title>
 <meta name="claude:search" content="Página de cumpleaños con seis rasca y gana. Cada tarjeta lleva un nombre y esconde una fecha que se descubre rascando con el dedo o el ratón.">
 <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -69,13 +69,13 @@ amigos.forEach(([nombre,fecha],n)=>{
   ctx.globalCompositeOperation="destination-out";
   ctx.lineWidth=34;ctx.lineCap="round";
 
-  let previo=null,hecho=false;
+  let previo=null,hecho=false,celebrado=false;
   function destapar(){
     if(hecho)return;
     hecho=true;
     canvas.style.opacity=0;canvas.style.pointerEvents="none";
     boton.style.visibility="hidden";
-    confeti();
+    if(!celebrado){celebrado=true;confeti();}
   }
   function punto(e){
     const r=canvas.getBoundingClientRect();
@@ -92,7 +92,7 @@ amigos.forEach(([nombre,fecha],n)=>{
     const d=ctx.getImageData(0,0,300,120).data;
     let limpios=0;
     for(let i=3;i<d.length;i+=16)if(d[i]<40)limpios++;
-    if(limpios/(d.length/16)>.5)destapar();
+    if(!celebrado&&limpios/(d.length/16)>.5){celebrado=true;confeti();}
   });
   boton.addEventListener("click",destapar);
 });
